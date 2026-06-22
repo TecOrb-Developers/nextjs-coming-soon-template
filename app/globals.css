@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* Design tokens — tweak these to re-skin the whole site. */
+@theme {
+  --color-bg: #050514;
+  --color-bg-soft: #0a0b1c;
+  --color-bg-elevated: #0f1124;
+  --color-fg: #f3f5fb;
+  --color-muted: #9aa3bd;
+  --color-faint: #6b7392;
+  --color-accent: #6c8cff;
+  --color-accent-2: #b06cff;
+  --color-border: rgba(255, 255, 255, 0.08);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-geist-sans), sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Respect users who prefer reduced motion — disable non-essential animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Animated aurora/mesh gradient used behind the hero. */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-8%, -4%, 0) scale(1);
+  }
+}
+
+.aurora {
+  position: absolute;
+  inset: -30%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.45;
+  background:
+    radial-gradient(35% 35% at 22% 28%, var(--color-accent) 0%, transparent 60%),
+    radial-gradient(32% 32% at 78% 30%, var(--color-accent-2) 0%, transparent 60%),
+    radial-gradient(40% 40% at 55% 80%, #2bd9c4 0%, transparent 60%);
+  animation: aurora-drift 20s ease-in-out infinite;
+}
+
+/* Subtle grid texture overlay. */
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 75%);
+}
+
+/* Gradient text accent — used for emphasised words in headings. */
+.gradient-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-fg) 0%,
+    var(--color-accent) 45%,
+    var(--color-accent-2) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Glassmorphism surface — navbar, cards, panels. */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Section divider — subtle horizontal gradient line. */
+.divider-line {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 255, 255, 0.16),
+    transparent
+  );
+}
+
+/* Knowledge-graph node pulse. */
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* Edge glow / dash flow for the cognitive graph. */
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}

@@ -8,6 +8,14 @@ reusable foundation for any marketing site, launch page, or app.
 > Everything you see is driven by **one config file** (`lib/siteConfig.ts`) and a
 > handful of design tokens. Rename, recolor, and relaunch in minutes.
 
+## Preview
+
+![Screenshot of the coming-soon page: an animated hero with a "Coming Soon" badge, the headline "Something great is coming.", a waitlist email form, social proof, and a live launch countdown, over a dark particle/aurora background.](docs/screenshot.png)
+
+> The hero showcase: animated particle field + aurora background, word-balanced
+> headline, waitlist form with client-side validation, and a live countdown —
+> all configured from `lib/siteConfig.ts`.
+
 ## Stack
 
 - **Next.js 15** (App Router, React 19, TypeScript)

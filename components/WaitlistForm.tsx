@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
-type Status = "idle" | "loading" | "success" | "error";
+type Status = "idle" | "loading" | "success" | "error" | "invalid";
 type Role = "creator" | "customer";
+
+// Pragmatic email check: non-empty local part, a single @, a dotted domain.
+// Good enough to catch typos on the client before hitting the backend.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Waitlist capture form.
@@ -29,7 +33,11 @@ export function WaitlistForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!email) return;
+    // Validate on the client before sending anything to the backend.
+    if (!EMAIL_RE.test(email.trim())) {
+      setStatus("invalid");
+      return;
+    }
     setStatus("loading");
     try {
       // TODO: replace with a real request, e.g.
@@ -51,7 +59,7 @@ export function WaitlistForm({
       : "You're on the list — see you at launch! 🎉";
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md">
+    <form onSubmit={handleSubmit} noValidate className="mx-auto w-full max-w-md">
       {variant === "final" && (
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           {(
@@ -99,11 +107,23 @@ export function WaitlistForm({
         <input
           id={`waitlist-email-${variant}`}
           type="email"
+          inputMode="email"
+          autoComplete="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          aria-invalid={status === "invalid"}
+          aria-describedby={status === "invalid" ? `waitlist-error-${variant}` : undefined}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            // Clear the inline error as soon as the user edits the field.
+            if (status === "invalid" || status === "error") setStatus("idle");
+          }}
           placeholder={variant === "final" ? "your@email.com" : "Enter your email address"}
-          className="flex-1 rounded-full border border-white/12 bg-white/[0.05] px-5 py-3 text-sm text-[var(--color-fg)] outline-none transition focus:border-[var(--color-accent)] focus:bg-white/[0.08]"
+          className={`flex-1 rounded-full border bg-white/[0.05] px-5 py-3 text-sm text-[var(--color-fg)] outline-none transition focus:bg-white/[0.08] ${
+            status === "invalid"
+              ? "border-rose-400/70 focus:border-rose-400"
+              : "border-white/12 focus:border-[var(--color-accent)]"
+          }`}
         />
         <motion.button
           type="submit"
@@ -133,9 +153,23 @@ export function WaitlistForm({
               {successMessage}
             </motion.p>
           )}
+          {status === "invalid" && (
+            <motion.p
+              key="invalid"
+              id={`waitlist-error-${variant}`}
+              role="alert"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="text-rose-400"
+            >
+              Please enter a valid email address.
+            </motion.p>
+          )}
           {status === "error" && (
             <motion.p
               key="error"
+              role="alert"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
